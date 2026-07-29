@@ -1,0 +1,59 @@
+<main class="app-shell">
+  <section class="hero-card">
+    <div class="hero-copy">
+      <p class="eyebrow">Local-first meeting intelligence</p>
+      <h1>{{ title() }}</h1>
+      <p class="description">
+        Paste a transcript, turn it into a concise summary, decisions, and action items, then export the results for Azure DevOps or your team workspace.
+      </p>
+    </div>
+
+    <div class="input-panel">
+      <label for="transcript">Meeting transcript</label>
+      <textarea id="transcript" rows="12" [(ngModel)]="transcript" placeholder="Paste your transcript here..."></textarea>
+
+      <div class="actions">
+        <button type="button" class="primary" (click)="analyze()" [disabled]="loading()">
+          {{ loading() ? 'Analyzing...' : 'Generate output' }}
+        </button>
+      </div>
+
+      <p class="hint">The backend uses a lightweight parser today and can later be upgraded to OpenAI or Ollama-backed prompts.</p>
+    </div>
+  </section>
+
+  <section class="results-card" *ngIf="error() || result()">
+    <div class="result-header" *ngIf="result()">
+      <h2>Structured output</h2>
+      <div class="export-actions">
+        <button type="button" class="secondary" (click)="exportJson()">Export JSON</button>
+        <button type="button" class="secondary" (click)="exportCsv()">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="error-box" *ngIf="error()">{{ error() }}</div>
+
+    <div class="result-grid" *ngIf="result()">
+      <article class="panel">
+        <h3>Summary</h3>
+        <p>{{ result()?.summary }}</p>
+      </article>
+
+      <article class="panel">
+        <h3>Decisions</h3>
+        <ul>
+          <li *ngFor="let decision of result()?.decisions">{{ decision }}</li>
+        </ul>
+      </article>
+
+      <article class="panel">
+        <h3>Action items</h3>
+        <ul>
+          <li *ngFor="let item of result()?.action_items">
+            <strong>{{ item.title }}</strong>
+          </li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</main>
